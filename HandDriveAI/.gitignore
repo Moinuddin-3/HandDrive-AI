@@ -1,0 +1,7 @@
+node_modules
+dist
+# created automatically by "npm install" (npm run setup)
+public/mediapipe
+public/models
+*.log
+.DS_Store

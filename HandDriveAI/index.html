@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HandDrive AI</title>
+    <meta name="description" content="Drive a 3D car with your webcam and both hands. Runs fully in your browser." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏎️</text></svg>" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>HandDrive AI</h1>
+      <p>Drive a 3D car with your webcam: both hands are the steering wheel</p>
+    </header>
+
+    <main>
+      <section class="viewport" id="viewport">
+        <div id="game"></div>
+        <div id="stage" class="stage pip">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div id="placeholder" class="placeholder">Camera is off</div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="buttons">
+          <button id="startBtn">Start camera</button>
+          <button id="stopBtn" class="secondary" disabled>Stop</button>
+        </div>
+        <p id="hint" class="hint">Press Start camera.</p>
+        <p id="errorBox" class="error hidden"></p>
+        <p id="perfNote" class="hint warn hidden">Low speed detected. Try ticking “Performance mode”, and close other heavy tabs.</p>
+
+        <details open>
+          <summary>🎮 How to drive</summary>
+          <ul class="howto">
+            <li><b>Steer:</b> hold both hands like on a wheel and turn it.</li>
+            <li><b>Gas:</b> right-hand fingers up. 0 = none … 5 = full.</li>
+            <li><b>Turbo:</b> right hand pinch (thumb + index).</li>
+            <li><b>Brake:</b> make a <b>fist</b> with your left hand. Keep it open otherwise.</li>
+            <li><b>Lights:</b> left pinch. <b>Indicators:</b> left 1 or 2 fingers (hold).</li>
+            <li><b>Reverse:</b> left 3 fingers (hold, when stopped).</li>
+            <li><b>Menu:</b> pinch with both hands (hold). Then point and pinch.</li>
+          </ul>
+        </details>
+
+        <details open>
+          <summary>🌍 Game</summary>
+          <label class="field">World
+            <select id="worldSelect"></select>
+          </label>
+          <label class="field">Driving assist
+            <select id="assistSelect"></select>
+          </label>
+          <label class="field">Traffic: <span class="muted">less … more</span>
+            <input type="range" id="trafficRange" min="0" max="2" step="0.25" value="1" />
+          </label>
+          <label class="toggle"><input type="checkbox" id="shadowToggle" checked /> Shadows</label>
+          <label class="toggle"><input type="checkbox" id="soundToggle" checked /> Sound</label>
+          <label class="toggle"><input type="checkbox" id="extraToggle" checked /> Extra gestures (lights, indicators, gear)</label>
+          <label class="toggle"><input type="checkbox" id="kbToggle" /> Keyboard test mode (arrows/WASD, Space, Shift, L, Q, E, R, H)</label>
+          <div class="buttons spaced">
+            <button id="menuBtn" class="secondary">☰ Menu</button>
+            <button id="respawnBtn" class="secondary">↺ Reset car</button>
+          </div>
+          <div class="row"><span>Game speed</span><span id="gameFps" class="muted">-</span></div>
+        </details>
+
+        <details>
+          <summary>🎥 Run recorder (ghost car)</summary>
+          <div class="buttons spaced">
+            <button id="recBtn" class="secondary">● Record</button>
+            <button id="stopRecBtn" class="secondary">■ Stop</button>
+            <button id="playBtn" class="secondary">▶ Ghost</button>
+          </div>
+          <p class="hint">Record a run, then press Ghost to race a see-through copy of yourself.</p>
+        </details>
+
+        <details>
+          <summary>🧠 Teach your own gesture</summary>
+          <div class="buttons spaced">
+            <button id="teachHorn" class="secondary">Teach horn</button>
+            <button id="teachLights" class="secondary">Teach lights</button>
+          </div>
+          <div class="bar"><div id="teachBar"></div></div>
+          <p id="teachMsg" class="hint"></p>
+          <p id="customList" class="muted small"></p>
+          <button id="forgetCustom" class="secondary">Forget taught gestures</button>
+        </details>
+
+        <details open>
+          <summary>🛞 Steering</summary>
+          <div class="row"><span>Wheel</span><span id="wheelStatus" class="muted">-</span></div>
+          <div class="row"><span>Wheel angle</span><span id="wheelAngle" class="muted">-</span></div>
+          <div class="row"><span>Steering</span><span id="wheelSteer" class="muted">0%</span></div>
+          <div class="row"><span>Calibrated</span><span id="calState" class="muted">No</span></div>
+          <div class="row"><span>Turn range</span><span id="calRange" class="muted">-</span></div>
+          <div class="buttons spaced">
+            <button id="calBtn">Calibrate steering</button>
+            <button id="calResetBtn" class="secondary">Reset</button>
+          </div>
+          <div class="bar"><div id="calBar"></div></div>
+          <p id="calMessage" class="hint">Tip: calibrate once. It is saved in your browser.</p>
+        </details>
+
+        <details>
+          <summary>📷 Camera and tracking</summary>
+          <label class="field">Camera
+            <select id="cameraSelect"><option value="">Default camera</option></select>
+          </label>
+          <label class="toggle"><input type="checkbox" id="mirrorToggle" /> Mirror view</label>
+          <label class="toggle"><input type="checkbox" id="landmarkToggle" checked /> Show hand drawing</label>
+          <label class="toggle"><input type="checkbox" id="wheelToggle" checked /> Show steering wheel</label>
+          <label class="toggle"><input type="checkbox" id="smoothToggle" checked /> Smoothing</label>
+          <label class="toggle"><input type="checkbox" id="rawToggle" /> Compare raw (red dots)</label>
+          <label class="toggle"><input type="checkbox" id="perfToggle" /> Performance mode (smaller camera picture, no shadows)</label>
+          <div class="row"><span>Camera</span><span id="statCamera">Off</span></div>
+          <div class="row"><span>Hand model</span><span id="statModel">Not loaded</span></div>
+          <div class="row"><span>Left hand</span><span id="statLeft" class="muted">Not seen</span></div>
+          <div class="row"><span>Right hand</span><span id="statRight" class="muted">Not seen</span></div>
+          <div class="row"><span>Both hands</span><span id="statBoth">No</span></div>
+          <div class="row"><span>Detection FPS</span><span id="statFps">0</span></div>
+          <div class="row"><span>Detection time</span><span id="statMs">-</span></div>
+        </details>
+
+        <details>
+          <summary>✋ Gestures (numbers for tuning)</summary>
+          <div class="row"><span>Left gesture</span><span id="gestLeft" class="muted">-</span></div>
+          <div class="row"><span>Right gesture</span><span id="gestRight" class="muted">-</span></div>
+          <div class="row"><span>Left pinch</span><span id="pinchLeft" class="muted">-</span></div>
+          <div class="row"><span>Right pinch</span><span id="pinchRight" class="muted">-</span></div>
+          <pre id="gestureDebug" class="debug">-</pre>
+        </details>
+      </aside>
+    </main>
+
+    <footer>
+      🔒 Privacy: your camera picture is processed only inside this browser tab. Nothing is uploaded or recorded.
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
