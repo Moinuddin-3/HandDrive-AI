@@ -1,74 +1,82 @@
-# HandDrive AI
+# 🚗 HandDrive AI — Gesture-Controlled 3D Car Simulator
 
-Drive a 3D car with your webcam. Both hands are the steering wheel. Runs fully in your browser.
+**Your Hands. Your Steering Wheel. Your Driving Experience.**
 
-Built with: MediaPipe (hand tracking), Three.js (3D), Rapier (physics), JavaScript, Vite.
-Free and open-source libraries only. Your camera picture never leaves your computer.
+HandDrive AI is an AI-powered, dual-hand gesture-controlled 3D car driving simulator. Drive a virtual car using real-time hand gestures captured through your webcam.
 
-## Run on Windows
-1. Install Node.js 22 LTS from nodejs.org. Check:  node -v   (22.12 or newer; 20.19+ also works)
-2. Open this folder in VS Code, open a Command Prompt terminal, and run:
-       npm install
-       npm run dev
-3. Open http://localhost:5173 in Chrome or Edge. Click "Start camera" and allow the camera.
-4. Click "Calibrate steering" once (3 short steps). It is saved in your browser.
+## 🎮 Gameplay Preview
 
-Before you start the camera the car drives itself (demo) so you can look around; pick any world in the list on the right.
+![HandDrive AI Gameplay](gameplay-main.jpeg)
 
-No camera? Tick "Keyboard test mode": arrows/WASD, Space = brake, Shift = turbo, L = lights, Q/E = indicators, R = gear, H = horn, Esc = menu.
+## ✨ Features
 
-## How to drive (hands)
-| Gesture | Action |
-|---|---|
-| Both hands like on a wheel, turn it | Steer |
-| Right hand, fingers up (0 to 5) | Throttle 0% to 100% |
-| Right hand pinch (thumb + index) | TURBO (boost meter drains, then recharges) |
-| LEFT hand fist | Brake (keep the left hand OPEN otherwise) |
-| Left hand pinch | Headlights on/off |
-| Left hand 1 finger / 2 fingers (hold 0.8 s) | Left / right indicator |
-| Left hand 3 fingers (hold 1 s, car stopped) | Drive / Reverse |
-| Both hands pinch (hold 1.2 s) | Pause menu. Then point with the right index finger and pinch to click |
-| Your own taught gesture | Horn or lights (panel: "Teach your own gesture") |
+- 🖐️ Real-time hand tracking
+- 🚗 Dual-hand gesture steering
+- 🏎️ Gesture-controlled acceleration
+- 🛑 Gesture-based braking
+- ⚡ Turbo mode
+- 🔄 Reverse driving
+- 🔦 Headlight control
+- 🚦 Left and right indicators
+- 🌍 Interactive 3D driving environment
 
-## What is inside (by stage)
-1-6  Webcam, 2-hand tracking, smoothing, stable Left/Right, gestures, invisible steering wheel + calibration.
-7    Drive controls: gestures to throttle, brake, turbo, lights, indicators, gear, pause (src/control/driveControls.js).
-8    3D car, endless procedural road, chase camera, day/night, weather (src/game/).
-9    Rapier vehicle physics: suspension, grip, braking, drag, crashes, low-gravity worlds.
-10   AI traffic (lane keeping, car following, lane changes) and obstacles you can hit.
-11   Driving assist: lane keeping, tracking-confidence limp mode and safe stop, shaky-hand helper, custom gesture learning, adaptive challenges, run recording + ghost car.
-12   14 worlds joined by portal gates every 2400 m (or pick one in the menu).
-13   Optimisation (merged geometry, streaming chunks, performance mode) and deployment (below).
+## 🖐️ Gesture Controls
 
-Worlds: Neo City, Indian City, Indian Village, Mountain Pass, Deep Forest, Underwater City, Mars, The Moon,
-Space Highway, Sky Islands, Snowfield, Desert, Volcano Land, Prehistoric World.
+![HandDrive AI Gesture Controls](handdrive-ai-gesture-controls-guide.jpeg)
 
-## Tests
-    npm test
-Runs 70+ automatic tests (vehicle physics, road, all 14 worlds, scenery geometry, controls, assist, gestures, challenges, replay, demo autopilot).
-For the whole-app test also run once:  npm install --no-save jsdom
+## 🎥 Gameplay Demo
 
-## Put it online (free)
-    npm run build        about 35 MB, self-contained: GitHub Pages, Cloudflare Pages, Vercel, your own server
-    npm run build:lite   about 5 MB, MediaPipe files load from the internet: Netlify drag-and-drop
-Both create a folder called dist. The camera only works on https:// (or localhost).
+[▶️ Watch HandDrive AI Gameplay Demo](handdrive-ai-gameplay-demo2.mp4)
 
-Netlify drag-and-drop: npm run build:lite, then drag the dist folder onto https://app.netlify.com/drop
+## 🛠️ Technologies Used
 
-GitHub Pages: create a repository, then
-    git init && git add . && git commit -m "HandDrive AI" && git branch -M main
-    git remote add origin https://github.com/YOUR-NAME/handdrive-ai.git && git push -u origin main
-and on GitHub: Settings > Pages > Source: GitHub Actions. The included workflow does the rest.
+- JavaScript
+- HTML5
+- CSS3
+- Three.js
+- MediaPipe
 
-## If something does not work
-- Hand model did not download:  npm run setup
-- Slow: tick "Performance mode"; close other tabs; good light on your hands helps most.
-- A gesture is wrong: open "Gestures (numbers for tuning)" and adjust src/config.js (gestures section).
-- Steering feels twitchy/laggy: src/config.js (steering.angleSmoothing, steering.deadzone).
-- Car handling: numbers are at the top of src/game/vehicle.js (CAR).
-- MediaPipe 1.2.3 errors: npm install @mediapipe/tasks-vision@0.10.20 --save-exact, set MEDIAPIPE_VERSION in src/config.js to "0.10.20", then npm run setup.
-- "3D game failed": use the latest Chrome or Edge and turn on hardware acceleration.
+## ⚙️ Installation and Setup
 
-## Honest notes
-- The road is flat (no hills). The "AI" parts are classic control, statistics and a nearest-neighbour classifier, not a chatbot.
-- Challenges are generated by rules and adapt to how you do. OpenCV is not used: MediaPipe already does the tracking.
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/Moinuddin-3/HandDrive-AI.git
+```
+
+**2. Open the project folder**
+
+```bash
+cd HandDrive-AI/HandDriveAI
+```
+
+**3. Install dependencies**
+
+```bash
+npm install
+```
+
+**4. Start the development server**
+
+```bash
+npm run dev
+```
+
+**5. Open the local URL** shown in your terminal and allow webcam access.
+
+## 👨‍💻 Developer
+
+**MD Moinuddin**
+
+B.E Computer Science Student  
+Chaitanya Bharathi Institute of Technology (CBIT), Hyderabad.
+
+GitHub: [@Moinuddin-3](https://github.com/Moinuddin-3)
+
+## ⭐ Support
+
+If you like this project, please give it a ⭐ on GitHub!
+
+---
+
+**HandDrive AI — Drive Beyond Limits! 🏁**
